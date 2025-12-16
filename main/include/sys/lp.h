@@ -1,5 +1,5 @@
-﻿#ifndef FIRMWARE_NEBULA_STATPANEL_LED_PANEL_H
-#define FIRMWARE_NEBULA_STATPANEL_LED_PANEL_H
+﻿#ifndef NEBULA_FLUX_SYS_LP_H
+#define NEBULA_FLUX_SYS_LP_H
 
 #include "drv/ws2812.h"
 #include "sys/kernel.h"
@@ -35,37 +35,13 @@ typedef struct
     bar_buffer_t* progbar;
     bar_buffer_t* statbar;
     ws2812_t* ws2812;
-} lp_context_t;
+} lp_t;
 
-nebula_err_t lp_init(ws2812_t* ws2812, lp_context_t** out_context);
-nebula_err_t lp_render(const lp_context_t* context);
+nebula_err_t lp_init(ws2812_t* ws2812, lp_t** out_context);
+nebula_err_t lp_render(lp_t* context);
+nebula_err_t lp_progbar_pixel(lp_t* context, uint8_t x, uint8_t r, uint8_t g, uint8_t b);
+nebula_err_t lp_progbar_opacity(lp_t* context, uint8_t x, uint8_t a);
+nebula_err_t lp_statbar_pixel(lp_t* context, uint8_t x, uint8_t r, uint8_t g, uint8_t b);
+nebula_err_t lp_statbar_opacity(lp_t* context, uint8_t x, uint8_t a);
 
-nebula_err_t lp_progbar_pixel(
-    const lp_context_t* context,
-    uint8_t x,
-    uint8_t r,
-    uint8_t g,
-    uint8_t b
-);
-
-nebula_err_t lp_progbar_opacity(
-    const lp_context_t* context,
-    uint8_t x,
-    uint8_t a
-);
-
-nebula_err_t lp_statbar_pixel(
-    const lp_context_t* context,
-    uint8_t x,
-    uint8_t r,
-    uint8_t g,
-    uint8_t b
-);
-
-nebula_err_t lp_statbar_opacity(
-    const lp_context_t* context,
-    uint8_t x,
-    uint8_t a
-);
-
-#endif // FIRMWARE_NEBULA_STATPANEL_LED_PANEL_H
+#endif //NEBULA_FLUX_SYS_LP_H

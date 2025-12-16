@@ -1,5 +1,5 @@
-﻿#ifndef FIRMWARE_NEBULA_STATPANEL_CPU_UTIL_H
-#define FIRMWARE_NEBULA_STATPANEL_CPU_UTIL_H
+﻿#ifndef NEBULA_FLUX_UTIL_CPU_H
+#define NEBULA_FLUX_UTIL_CPU_H
 
 #include <esp_cpu.h>
 
@@ -27,8 +27,8 @@
     do {                                                                    \
         uint32_t _start = esp_cpu_get_cycle_count();                        \
         while ((uint32_t)(esp_cpu_get_cycle_count() - _start) < (cycles)) { \
-            __asm__ volatile ("nop");                                       \
+            __asm__ volatile("nop");                                        \
     }                                                                       \
 } while(0)
 
-#endif //FIRMWARE_NEBULA_STATPANEL_CPU_UTIL_H
+#endif //NEBULA_FLUX_UTIL_CPU_H

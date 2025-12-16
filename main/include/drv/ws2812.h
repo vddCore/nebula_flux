@@ -1,7 +1,5 @@
-﻿#ifndef FIRMWARE_NEBULA_STATPANEL_WS2812_H
-#define FIRMWARE_NEBULA_STATPANEL_WS2812_H
-
-#include <portmacro.h>
+﻿#ifndef NEBULA_FLUX_DRV_WS2812_H
+#define NEBULA_FLUX_DRV_WS2812_H
 
 #include "sys/kernel.h"
 
@@ -20,8 +18,8 @@ typedef struct
 } ws2812_t;
 
 nebula_err_t ws2812_init(uint8_t gpio, uint16_t led_count, ws2812_t** out_ws2812);
-nebula_err_t ws2812_set_led(const ws2812_t* ws2812, uint16_t idx, uint8_t r, uint8_t g, uint8_t b);
-void ws2812_render(const ws2812_t* ws2812);
-void ws2812_clear(const ws2812_t* ws2812, bool immediate);
+nebula_err_t ws2812_set_led(ws2812_t* ws2812, uint16_t idx, uint8_t r, uint8_t g, uint8_t b);
+void ws2812_render(ws2812_t* ws2812);
+void ws2812_clear(ws2812_t* ws2812, bool immediate);
 
-#endif //FIRMWARE_NEBULA_STATPANEL_WS2812_H
+#endif //NEBULA_FLUX_DRV_WS2812_H

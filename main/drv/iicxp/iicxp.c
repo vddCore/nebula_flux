@@ -1,11 +1,11 @@
 ﻿#include <drv/iicxp.h>
 #include <sys/kernel.h>
 
-nebula_err_t iic_init(iic_context_t** out_context)
+nebula_err_t iicxp_init(iicxp_t** out_context)
 {
     nebula_err_t result = NEBULA_OK;
 
-    iic_context_t* ctx = calloc(1, sizeof(iic_context_t));
+    iicxp_t* ctx = calloc(1, sizeof(iicxp_t));
     if (!ctx)
     {
         result = NEBULA_ERR_OUT_OF_MEMORY;
@@ -48,7 +48,7 @@ __err:
     goto __ret;
 }
 
-nebula_err_t iic_xp_write(iic_context_t* ctx, const uint16_t in_data)
+nebula_err_t iicxp_write(iicxp_t* ctx, uint16_t in_data)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -58,7 +58,7 @@ nebula_err_t iic_xp_write(iic_context_t* ctx, const uint16_t in_data)
         goto __ret;
     }
 
-    const esp_err_t i2c_result = i2c_master_write_to_device(
+    esp_err_t i2c_result = i2c_master_write_to_device(
         I2C_NUM_0,
         IIC_EXPANDER_ADDRESS,
         (uint8_t*)&in_data,
@@ -75,7 +75,7 @@ __ret:
     return result;
 }
 
-nebula_err_t iic_xp_read(iic_context_t* ctx, uint16_t* out_data)
+nebula_err_t iicxp_read(iicxp_t* ctx, uint16_t* out_data)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -85,7 +85,7 @@ nebula_err_t iic_xp_read(iic_context_t* ctx, uint16_t* out_data)
         goto __ret;
     }
 
-    const esp_err_t i2c_result = i2c_master_read_from_device(
+    esp_err_t i2c_result = i2c_master_read_from_device(
         I2C_NUM_0,
         IIC_EXPANDER_ADDRESS,
         (uint8_t*)out_data,
@@ -102,7 +102,7 @@ __ret:
     return result;
 }
 
-nebula_err_t iic_xp_setpin(iic_context_t* ctx, const uint8_t pin, const bool state)
+nebula_err_t iicxp_setpin(iicxp_t* ctx, uint8_t pin, bool state)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -113,7 +113,7 @@ nebula_err_t iic_xp_setpin(iic_context_t* ctx, const uint8_t pin, const bool sta
     }
 
     uint16_t data = 0;
-    iic_xp_read(ctx, &data);
+    iicxp_read(ctx, &data);
 
     if (state)
     {
@@ -124,13 +124,13 @@ nebula_err_t iic_xp_setpin(iic_context_t* ctx, const uint8_t pin, const bool sta
         data &= ~(uint16_t)(1 << pin);
     }
 
-    iic_xp_write(ctx, data);
+    iicxp_write(ctx, data);
 
 __ret:
     return result;
 }
 
-nebula_err_t iic_xp_getpin(iic_context_t* ctx, const uint8_t pin, bool* state)
+nebula_err_t iicxp_getpin(iicxp_t* ctx, uint8_t pin, bool* state)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -141,10 +141,10 @@ nebula_err_t iic_xp_getpin(iic_context_t* ctx, const uint8_t pin, bool* state)
     }
 
     uint16_t data = 0;
-    iic_xp_read(ctx, &data);
+    iicxp_read(ctx, &data);
 
-    *state = ((data & (1 << pin)) >> pin);
+    *state = (data >> pin & 1);
 
-    __ret:
-        return result;
+__ret:
+    return result;
 }

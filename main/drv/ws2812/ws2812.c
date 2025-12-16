@@ -2,11 +2,12 @@
 
 #include <soc/gpio_struct.h>
 #include <driver/gpio.h>
+#include <portmacro.h>
 
 #include "drv/ws2812.h"
 #include "util/cpu.h"
 
-static void ws2812_bit(const ws2812_t* ws2812, const uint8_t bit) {
+static void ws2812_bit(ws2812_t* ws2812, uint8_t bit) {
     if (bit) {
         GPIO.out_w1ts.val = (1U << ws2812->gpio);
         CPU_DELAY(WS2812_T1H);
@@ -20,27 +21,27 @@ static void ws2812_bit(const ws2812_t* ws2812, const uint8_t bit) {
     }
 }
 
-static void ws2812_latch(const ws2812_t* ws2812)
+static void ws2812_latch(ws2812_t* ws2812)
 {
     GPIO.out_w1tc.val = (1U << ws2812->gpio);
     CPU_DELAY(WS2812_LATCH);
 }
 
-static void ws2812_byte(const ws2812_t* ws2812, const uint8_t val)
+static void ws2812_byte(ws2812_t* ws2812, uint8_t val)
 {
     for (int i = 7; i >= 0; i--) {
         ws2812_bit(ws2812, (val >> i) & 1);
     }
 }
 
-static void ws2812_colorseq(const ws2812_t* ws2812, const uint16_t idx)
+static void ws2812_colorseq(ws2812_t* ws2812, uint16_t idx)
 {
     ws2812_byte(ws2812, ws2812->led_buffer[idx][0]);
     ws2812_byte(ws2812, ws2812->led_buffer[idx][1]);
     ws2812_byte(ws2812, ws2812->led_buffer[idx][2]);
 }
 
-nebula_err_t ws2812_init(const uint8_t gpio, const uint16_t led_count, ws2812_t** out_ws2812)
+nebula_err_t ws2812_init(uint8_t gpio, uint16_t led_count, ws2812_t** out_ws2812)
 {
     nebula_err_t result = NEBULA_OK;
     ws2812_t* ws2812 = NULL;
@@ -73,7 +74,7 @@ nebula_err_t ws2812_init(const uint8_t gpio, const uint16_t led_count, ws2812_t*
 
     *out_ws2812 = ws2812;
 
-    const gpio_config_t io_conf = {
+    gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << ws2812->gpio),
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
@@ -100,12 +101,7 @@ __err:
     goto __ret;
 }
 
-nebula_err_t ws2812_set_led(
-    const ws2812_t* ws2812,
-    const uint16_t idx,
-    const uint8_t r,
-    const uint8_t g,
-    const uint8_t b)
+nebula_err_t ws2812_set_led(ws2812_t* ws2812, uint16_t idx, uint8_t r, uint8_t g, uint8_t b)
 {
     if (!ws2812)
     {
@@ -124,7 +120,7 @@ nebula_err_t ws2812_set_led(
     return NEBULA_OK;
 }
 
-void ws2812_render(const ws2812_t* ws2812)
+void ws2812_render(ws2812_t* ws2812)
 {
     if (!ws2812) return;
 
@@ -139,7 +135,7 @@ void ws2812_render(const ws2812_t* ws2812)
     portENABLE_INTERRUPTS();
 }
 
-void ws2812_clear(const ws2812_t* ws2812, const bool immediate)
+void ws2812_clear(ws2812_t* ws2812, bool immediate)
 {
     if (!ws2812) return;
 

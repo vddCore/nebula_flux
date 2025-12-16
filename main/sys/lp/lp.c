@@ -21,7 +21,7 @@ static void free_bar_buffer(bar_buffer_t* buf)
     }
 }
 
-static bar_buffer_t* alloc_bar_buffer(const uint8_t pixel_count)
+static bar_buffer_t* alloc_bar_buffer(uint8_t pixel_count)
 {
     bar_buffer_t* buf = calloc(1, sizeof(bar_buffer_t));
 
@@ -56,7 +56,7 @@ __err:
     goto __ret;
 }
 
-nebula_err_t lp_init(ws2812_t* ws2812, lp_context_t** out_context)
+nebula_err_t lp_init(ws2812_t* ws2812, lp_t** out_context)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -66,7 +66,7 @@ nebula_err_t lp_init(ws2812_t* ws2812, lp_context_t** out_context)
         goto __err;
     }
 
-    lp_context_t* context = calloc(1, sizeof(lp_context_t));
+    lp_t* context = calloc(1, sizeof(lp_t));
 
     if (!context)
     {
@@ -97,12 +97,7 @@ __err:
     goto __ret;
 }
 
-nebula_err_t lp_progbar_pixel(
-    const lp_context_t* context,
-    const uint8_t x,
-    const uint8_t r,
-    const uint8_t g,
-    const uint8_t b)
+nebula_err_t lp_progbar_pixel(lp_t* context, uint8_t x, uint8_t r, uint8_t g, uint8_t b)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -112,7 +107,7 @@ nebula_err_t lp_progbar_pixel(
         goto __ret;
     }
 
-    const uint8_t pixel_count = context->progbar->pixel_count;
+    uint8_t pixel_count = context->progbar->pixel_count;
 
     if (x >= pixel_count)
     {
@@ -128,10 +123,7 @@ __ret:
     return result;
 }
 
-nebula_err_t lp_progbar_opacity(
-    const lp_context_t* context,
-    const uint8_t x,
-    const uint8_t a)
+nebula_err_t lp_progbar_opacity(lp_t* context, uint8_t x, uint8_t a)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -141,7 +133,7 @@ nebula_err_t lp_progbar_opacity(
         goto __ret;
     }
 
-    const uint8_t pixel_count = context->progbar->pixel_count;
+    uint8_t pixel_count = context->progbar->pixel_count;
 
     if (x >= pixel_count)
     {
@@ -156,12 +148,7 @@ __ret:
 }
 
 
-nebula_err_t lp_statbar_pixel(
-    const lp_context_t* context,
-    const uint8_t x,
-    const uint8_t r,
-    const uint8_t g,
-    const uint8_t b)
+nebula_err_t lp_statbar_pixel(lp_t* context, uint8_t x, uint8_t r, uint8_t g, uint8_t b)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -171,7 +158,7 @@ nebula_err_t lp_statbar_pixel(
         goto __ret;
     }
 
-    const uint8_t pixel_count = context->statbar->pixel_count;
+    uint8_t pixel_count = context->statbar->pixel_count;
 
     if (x >= pixel_count)
     {
@@ -187,10 +174,7 @@ __ret:
     return result;
 }
 
-nebula_err_t lp_statbar_opacity(
-    const lp_context_t* context,
-    const uint8_t x,
-    const uint8_t a)
+nebula_err_t lp_statbar_opacity(lp_t* context, uint8_t x, uint8_t a)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -200,7 +184,7 @@ nebula_err_t lp_statbar_opacity(
         goto __ret;
     }
 
-    const uint8_t pixel_count = context->statbar->pixel_count;
+    uint8_t pixel_count = context->statbar->pixel_count;
 
     if (x >= pixel_count)
     {
@@ -214,7 +198,7 @@ __ret:
     return result;
 }
 
-nebula_err_t lp_render(const lp_context_t* context)
+nebula_err_t lp_render(lp_t* context)
 {
     nebula_err_t result = NEBULA_OK;
 
@@ -230,9 +214,9 @@ nebula_err_t lp_render(const lp_context_t* context)
         goto __ret;
     }
 
-    const ws2812_t* ws2812 = context->ws2812;
-    const uint8_t stat_count = context->statbar->pixel_count;
-    const uint8_t prog_count = context->progbar->pixel_count;
+    ws2812_t* ws2812 = context->ws2812;
+    uint8_t stat_count = context->statbar->pixel_count;
+    uint8_t prog_count = context->progbar->pixel_count;
     uint8_t final_r, final_g, final_b;
 
     for (uint8_t i = 0; i < stat_count; i++) {
