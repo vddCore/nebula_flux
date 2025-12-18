@@ -1,7 +1,7 @@
 #include <string.h>
 
+#include "hw/lp.h"
 #include "util/cpu.h"
-#include "sys/lp.h"
 
 static void free_bar_buffer(bar_buffer_t* buf)
 {
@@ -56,40 +56,40 @@ __err:
     goto __ret;
 }
 
-nebula_err_t lp_init(ws2812_t* ws2812, lp_t** out_context)
+nebula_err_t lp_init(ws2812_t* ws2812, lp_t** out_lp)
 {
     nebula_err_t result = NEBULA_OK;
 
-    if (!ws2812 || !out_context)
+    if (!ws2812 || !out_lp)
     {
         result = NEBULA_ERR_INVALID_PARAMETER;
         goto __err;
     }
 
-    lp_t* context = calloc(1, sizeof(lp_t));
+    lp_t* lp = calloc(1, sizeof(lp_t));
 
-    if (!context)
+    if (!lp)
     {
         result = NEBULA_ERR_OUT_OF_MEMORY;
         goto __err;
     }
 
-    context->ws2812 = ws2812;
-    context->progbar = alloc_bar_buffer(LP_ROW_LENGTH);
-    if (!context->progbar)
+    lp->ws2812 = ws2812;
+    lp->progbar = alloc_bar_buffer(LP_ROW_LENGTH);
+    if (!lp->progbar)
     {
         result = NEBULA_ERR_OUT_OF_MEMORY;
         goto __err;
     }
 
-    context->statbar = alloc_bar_buffer(LP_ROW_LENGTH);
-    if (!context->statbar)
+    lp->statbar = alloc_bar_buffer(LP_ROW_LENGTH);
+    if (!lp->statbar)
     {
         result = NEBULA_ERR_OUT_OF_MEMORY;
         goto __err;
     }
 
-    *out_context = context;
+    *out_lp = lp;
 __ret:
     return result;
 
